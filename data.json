@@ -1,5 +1,6 @@
 {
  "season": 2026,
+ "dryRun": true,
  "events": [
   {
    "key": "lec",
@@ -32,7 +33,7 @@
    "id": "115548106590082745",
    "event": "lck",
    "slug": "lck_split_1_2026",
-   "name": "Split",
+   "name": "Split 1",
    "start": "2026-01-13",
    "end": "2026-03-01",
    "feeders": []
@@ -41,7 +42,7 @@
    "id": "115548424304940735",
    "event": "lec",
    "slug": "lec_split_1_2026",
-   "name": "Split",
+   "name": "Split 1",
    "start": "2026-01-16",
    "end": "2026-03-01",
    "feeders": []
@@ -62,7 +63,7 @@
    "id": "115548668058343983",
    "event": "lec",
    "slug": "lec_split_2_2026",
-   "name": "Split",
+   "name": "Split 2",
    "start": "2026-03-27",
    "end": "2026-06-07",
    "feeders": []
@@ -71,7 +72,7 @@
    "id": "115548128960088078",
    "event": "lck",
    "slug": "lck_split_2_2026",
-   "name": "Split",
+   "name": "Split 2",
    "start": "2026-03-31",
    "end": "2026-06-14",
    "feeders": []
@@ -94,7 +95,7 @@
    "id": "115548681802226458",
    "event": "lec",
    "slug": "lec_split_3_2026",
-   "name": "Split",
+   "name": "Split 3",
    "start": "2026-07-23",
    "end": "2026-09-20",
    "feeders": []
@@ -103,7 +104,7 @@
    "id": "115548147890329817",
    "event": "lck",
    "slug": "lck_split_3_2026",
-   "name": "Split",
+   "name": "Split 3",
    "start": "2026-07-28",
    "end": "2026-09-13",
    "feeders": []
@@ -7874,8 +7875,11 @@
    "played": true,
    "winner": "KC",
    "score": "3-2",
-   "videoId": "",
-   "dayVideos": [],
+   "videoId": "mc7By4tVftY",
+   "dayVideos": [
+    "y6jZMTN8BqE",
+    "yHlPICo8LZE"
+   ],
    "order": 0
   },
   {
@@ -7894,7 +7898,10 @@
    "winner": "MVK",
    "score": "3-0",
    "videoId": "",
-   "dayVideos": [],
+   "dayVideos": [
+    "y6jZMTN8BqE",
+    "yHlPICo8LZE"
+   ],
    "order": 1
   },
   {
@@ -7912,7 +7919,7 @@
    "played": true,
    "winner": "KC",
    "score": "3-0",
-   "videoId": "",
+   "videoId": "aFFCXRu8-sA",
    "dayVideos": [
     "OHvAgi7_EQc",
     "iIBY3d49Agw"
@@ -7934,7 +7941,7 @@
    "played": true,
    "winner": "FUR",
    "score": "3-1",
-   "videoId": "",
+   "videoId": "_Rn-uLzGkKY",
    "dayVideos": [
     "OHvAgi7_EQc",
     "iIBY3d49Agw"
@@ -7956,7 +7963,7 @@
    "played": true,
    "winner": "MVK",
    "score": "3-1",
-   "videoId": "",
+   "videoId": "0BJ_rCkPHiQ",
    "dayVideos": [],
    "order": 4
   },
@@ -7975,7 +7982,7 @@
    "played": true,
    "winner": "KC",
    "score": "3-0",
-   "videoId": "",
+   "videoId": "Jk42BNTIRsw",
    "dayVideos": [],
    "order": 5
   },
@@ -8298,7 +8305,7 @@
    "played": true,
    "winner": "IG",
    "score": "1-0",
-   "videoId": "",
+   "videoId": "bej23K4pT9k",
    "dayVideos": [],
    "order": 22
   },
@@ -8317,7 +8324,7 @@
    "played": true,
    "winner": "TES",
    "score": "1-0",
-   "videoId": "",
+   "videoId": "bej23K4pT9k",
    "dayVideos": [],
    "order": 23
   },
@@ -8336,7 +8343,7 @@
    "played": true,
    "winner": "DK",
    "score": "0-2",
-   "videoId": "",
+   "videoId": "EeB-ip6pBkI",
    "dayVideos": [],
    "order": 24
   },
@@ -8355,7 +8362,7 @@
    "played": true,
    "winner": "GEN",
    "score": "1-2",
-   "videoId": "",
+   "videoId": "Lcwd9nHAF7o",
    "dayVideos": [],
    "order": 25
   },
@@ -8374,7 +8381,7 @@
    "played": true,
    "winner": "T1",
    "score": "1-0",
-   "videoId": "",
+   "videoId": "jF6qRaLakjU",
    "dayVideos": [],
    "order": 26
   },
@@ -8393,7 +8400,7 @@
    "played": true,
    "winner": "BLG",
    "score": "1-0",
-   "videoId": "",
+   "videoId": "jF6qRaLakjU",
    "dayVideos": [],
    "order": 27
   },
@@ -8412,7 +8419,7 @@
    "played": true,
    "winner": "LOS",
    "score": "0-2",
-   "videoId": "",
+   "videoId": "OhobBjviRe0",
    "dayVideos": [],
    "order": 28
   },
@@ -8431,7 +8438,7 @@
    "played": true,
    "winner": "TL",
    "score": "0-2",
-   "videoId": "",
+   "videoId": "OhobBjviRe0",
    "dayVideos": [],
    "order": 29
   },
@@ -8450,7 +8457,7 @@
    "played": true,
    "winner": "T1",
    "score": "2-0",
-   "videoId": "jF6qRaLakjU",
+   "videoId": "YF-p_iTQ8dI",
    "dayVideos": [],
    "order": 30
   },
@@ -8469,7 +8476,7 @@
    "played": true,
    "winner": "IG",
    "score": "1-2",
-   "videoId": "Lcwd9nHAF7o",
+   "videoId": "7eq6FEV-RQk",
    "dayVideos": [],
    "order": 31
   },
@@ -8564,7 +8571,7 @@
    "played": true,
    "winner": "KC",
    "score": "2-0",
-   "videoId": "",
+   "videoId": "dnbZfjYgfRU",
    "dayVideos": [],
    "order": 36
   },
@@ -8583,7 +8590,7 @@
    "played": true,
    "winner": "LYON",
    "score": "2-1",
-   "videoId": "",
+   "videoId": "6VAmyos6a6o",
    "dayVideos": [],
    "order": 37
   },

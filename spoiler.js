@@ -80,9 +80,33 @@
     const locked = () => (data.tournaments || []).filter(t => isLocked(t.id) && nextOf(t.id));
     // Series played but not watched or skipped, per tournament (what is waiting for you there).
     const waitingIn = tid => (ix.byT[tid] || []).filter(s => s.played && !isDone(s.id)).length;
+
+    // ---- Match days: the series of one tournament on one broadcast day, in play order. ----
+    const dayCache = {};
+    const days = tid => dayCache[tid] || (dayCache[tid] = (ix.byT[tid] || []).reduce((out, s) => {
+      let d = out[out.length - 1];
+      if (!d || d.day !== s.day) out.push(d = { id: tid + "|" + s.day, tid, event: s.event, day: s.day, n: out.length + 1, list: [] });
+      d.list.push(s);
+      return out;
+    }, []));
+    const dayOf = s => s ? days(s.tournament).find(d => d.day === s.day) || null : null;
+    const dayDone = d => d.list.every(s => isDone(s.id));
+    const dayPlayed = d => d.list.every(s => s.played);
+    const dayReady = d => d.list.some(s => !isDone(s.id) && playable(s));
+    // The day you are on in a tournament (holds its next series), or null when it is done or locked.
+    const currentDay = tid => isLocked(tid) ? null : dayOf(nextOf(tid));
+    // Ops that finish a day: watched for played series you haven't done, skipped for the rest of the day's
+    // played series is never needed (they are all played) and unplayed ones are left alone.
+    const finishDayOps = d => d.list.filter(s => s.played && !isDone(s.id)).map(s => ({ t: "add", k: "watched", id: s.id }));
+    const skipDayOps = d => d.list.filter(s => !isDone(s.id)).map(s => ({ t: "add", k: "skipped", id: s.id }));
+    // A tournament has started once a series is played or its first series' start time has passed.
+    const firstStart = tid => { const l = ix.byT[tid] || []; return l.length ? startMs(l[0]) : Date.parse((ix.tById[tid] || {}).start || ""); };
+    const started = tid => (ix.byT[tid] || []).some(s => s.played) || firstStart(tid) <= o.now;
+
     return { ix, isWatched, isSkipped, isAutoSkipped, isDone, tDone, isLocked, lockedBy, isRevealed, nextOf,
              teamsVisible, resultVisible, isNext, canOpen, playable, queue, continueOne, locked, waitingIn,
-             notCovered, hasVideo };
+             notCovered, hasVideo, days, dayOf, dayDone, dayPlayed, dayReady, currentDay, finishDayOps, skipDayOps,
+             firstStart, started };
   }
 
   // Score in the order of teamA and teamB (lolesports gives game wins per team in that order).

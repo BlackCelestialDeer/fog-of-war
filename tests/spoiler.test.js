@@ -73,4 +73,22 @@ t("a later split waits until the earlier split of that league is done", () => {
   assert.deepStrictEqual(Spoiler.make(d, {}).queue().map(s => s.id), ["a"]);
   assert.deepStrictEqual(Spoiler.make(d, { watched: ["a"] }).queue().map(s => s.id), ["b"]);
 });
+t("series group into match days; finishing a day marks its played series watched", () => {
+  const D = (s, day) => Object.assign(s, { day });
+  const d = { tournaments: [{ id: "w", event: "lec", feeders: [] }],
+    series: [D(S("a", "w", 0), "2026-01-10"), D(S("b", "w", 1), "2026-01-10"), D(S("c", "w", 2), "2026-01-12"), D(S("e", "w", 3, "AAA", "BBB", false, ""), "2026-01-12")] };
+  let sp = Spoiler.make(d, {});
+  assert.deepStrictEqual(sp.days("w").map(x => x.list.length), [2, 2]);
+  assert.strictEqual(sp.currentDay("w").day, "2026-01-10");
+  assert.deepStrictEqual(sp.finishDayOps(sp.days("w")[0]).map(o => o.id), ["a", "b"]);
+  sp = Spoiler.make(d, { watched: ["a", "b"] });
+  assert(sp.dayDone(sp.days("w")[0]) && sp.currentDay("w").day === "2026-01-12");
+  assert.deepStrictEqual(sp.finishDayOps(sp.days("w")[1]).map(o => o.id), ["c"]);   // the unplayed series stays open
+});
+t("a tournament that hasn't started is not started", () => {
+  const d = { tournaments: [{ id: "f", event: "msi", start: "2026-06-01", feeders: [] }], series: [S("z", "f", 0, "", "", false, "")] };
+  d.series[0].start = "2026-06-01T10:00:00Z";
+  assert(!Spoiler.make(d, {}, { now: Date.parse("2026-05-01T00:00:00Z") }).started("f"));
+  assert(Spoiler.make(d, {}, { now: Date.parse("2026-06-02T00:00:00Z") }).started("f"));
+});
 console.log(n + " passed");

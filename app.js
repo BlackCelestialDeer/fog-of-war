@@ -1,48 +1,53 @@
-// Fog of War app: four tabs (Up next, one per league, Internationals). Reads data.json (written by the
-// GitHub job) and your progress (progress.js). Every spoiler decision goes through spoiler.js.
+// Fog of War app. Built around match days: Up next is the day to watch now; league and international tabs
+// show the current day, a few next days, and fold the rest away. Reads data.json (written by the GitHub job)
+// and your progress (progress.js). Every spoiler decision goes through spoiler.js.
 (function () {
   "use strict";
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const TWITCH_LIVE = "https://www.twitch.tv/caedrel";
-  const UI_KEY = "fow-ui";
   const I = {
     play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
     chev: '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
-    down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#98A2B0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7EE0B5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Watched" role="img"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    lock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B0" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
-    cal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-    yt: '<svg width="18" height="13" viewBox="0 0 18 13" role="img" aria-label="On YouTube"><rect width="18" height="13" rx="3.2" fill="#FF5A5F" fill-opacity=".75"/><path d="M7.2 3.6v5.8l4.9-2.9z" fill="#fff"/></svg>',
+    chevD: '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA4B2" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7EE0B5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Watched"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    lock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA4B2" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+    yt: '<svg width="18" height="13" viewBox="0 0 18 13" role="img" aria-label="On YouTube"><rect width="18" height="13" rx="3.2" fill="#FF5A5F" fill-opacity=".8"/><path d="M7.2 3.6v5.8l4.9-2.9z" fill="#fff"/></svg>',
     tabUp: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>',
-    tabLeague: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    tabLeague: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     tabIntl: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.8 5.2 3.8 8.5s-1.3 6.2-3.8 8.5c-2.5-2.3-3.8-5.2-3.8-8.5s1.3-6.2 3.8-8.5z"/></svg>',
   };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const readUI = () => { try { return JSON.parse(localStorage.getItem(UI_KEY) || "{}"); } catch (e) { return {}; } };
-  const saveUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify({ t: ui.t })); } catch (e) {} };
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-  let data = { events: [], tournaments: [], series: [], status: {} };
+  let data = { events: [], tournaments: [], series: [], status: {} }, loadFailed = false;
   let sp = Spoiler.make(data, Progress.get());
-  const ui = Object.assign({ t: {} }, readUI(), { open: null, showDone: {}, all: {}, sched: {} });
+  const ui = { t: store.get("fow-split", {}), open: null, openDay: {}, allDays: {}, showWatched: {}, intro: store.get("fow-intro", 0) };
+  let seen = new Set(); try { seen = new Set(JSON.parse(sessionStorage.getItem("fow-seen") || "[]")); } catch (e) {}
 
   // ---------- Helpers ----------
   const dObj = d => { const x = d ? new Date(d + "T12:00:00") : null; return x && !isNaN(x) ? x : null; };
-  const fmtDay = d => { const x = dObj(d); return x ? DOW[x.getDay()] + " " + x.getDate() + " " + MON[x.getMonth()] : "Date TBA"; };
+  const fmtDay = d => { const x = dObj(d); return x ? DOW[x.getDay()] + " " + x.getDate() + " " + MON[x.getMonth()] : "Date to be announced"; };
   const todayKey = () => { const n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); };
+  const relDay = d => { const tk = todayKey(); if (d === tk) return "Today"; const t = dObj(d), n = dObj(tk); if (!t || !n) return fmtDay(d); const k = Math.round((t - n) / 864e5); return k === 1 ? "Tomorrow" : k === -1 ? "Yesterday" : fmtDay(d); };
+  const fmtTime = s => { const t = new Date(s.start); return isNaN(t) ? (s.at || s.time || "") : String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); };
   const bStart = s => s && s.day && s.time ? new Date(s.day + "T" + s.time + ":00").getTime() : NaN;
   const isLive = s => { const t = bStart(s), n = Date.now(); return !isNaN(t) && !s.played && n >= t - 30 * 6e4 && n <= t + 8 * 36e5; };
   const twitchReady = s => { const t = bStart(s), n = Date.now(); return !isNaN(t) && n >= t && (s.played || n > t + 8 * 36e5); };
-  const inDays = ms => { const d = Math.ceil((ms - Date.now()) / 864e5); return d <= 0 ? "today" : d === 1 ? "tomorrow" : "in " + d + " d"; };
+  const inDays = ms => { const d = Math.ceil((ms - Date.now()) / 864e5); return d <= 0 ? "today" : d === 1 ? "tomorrow" : "in " + d + " days"; };
+  const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
   const ev = k => data.events.find(e => e.key === k) || { key: k, name: k, kind: "league" };
   const evName = k => ev(k).name;
-  const tName = tid => (sp.ix.tById[tid] || {}).name || "";
-  const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
-  const fullName = tid => { const t = sp.ix.tById[tid]; if (!t) return ""; const e = evName(t.event); return t.name === e ? e : e + " " + t.name; };
+  const isIntl = k => ev(k).kind === "international";
+  const evCls = k => isIntl(k) ? "ev-intl" : "ev-" + String(k).replace(/[^a-z0-9]/gi, "");
+  const T = tid => sp.ix.tById[tid] || {};
+  const fullName = tid => { const t = T(tid); if (!t.id) return ""; const e = evName(t.event); return t.name === e ? e : e + " " + t.name; };
   const leagues = () => data.events.filter(e => e.kind === "league" && data.tournaments.some(t => t.event === e.key));
   const intlKeys = () => data.events.filter(e => e.kind === "international").map(e => e.key);
-  const tabOf = s => ev(s.event).kind === "international" ? "intl" : s.event;
+  const tabOf = k => isIntl(k) ? "intl" : k;
   const watchHref = s => {
     const parts = (s.dayVideos || []).filter(v => /^[A-Za-z0-9_-]{11}$/.test(v));
     const v = s.videoId || parts[0];
@@ -50,226 +55,247 @@
   };
   const twitchHref = s => "player.html?" + new URLSearchParams({ tw: "1", day: s.day, time: s.time });
   const lastManual = tid => { const P = Progress.get(); const l = (sp.ix.byT[tid] || []).filter(s => P.watched.includes(s.id) || P.skipped.includes(s.id)); return l.length ? l[l.length - 1] : null; };
+  const startDay = tid => { const l = sp.ix.byT[tid] || []; return l.length ? l[0].day : T(tid).start; };
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
 
   // ---------- Pieces ----------
+  function fogWhy(s) {
+    if (!sp.started(s.tournament)) return "Starts " + fmtDay(startDay(s.tournament));
+    const lk = sp.lockedBy(s.tournament);
+    if (lk.length) return "Unlocks after " + andList(lk.map(fullName));
+    if (!s.teamA || !s.teamB) return "Teams follow from earlier results";
+    return "Hidden until you get here";
+  }
   function matchup(s, small) {
     if (sp.teamsVisible(s)) {
       const res = sp.resultVisible(s), sc = res ? Spoiler.scoreAB(s) : null;
       const cls = t => res && s.winner && s.winner !== t ? " lose" : "";
-      return '<div class="vs' + (small ? " sm" : "") + '"><span class="tm' + cls(s.teamA) + '">' + esc(s.teamA) + '</span><span class="mid">'
+      const fresh = !seen.has(s.id); if (fresh) seen.add(s.id);
+      return '<div class="vs' + (small ? " sm" : "") + (fresh ? " reveal" : "") + '"><span class="tm' + cls(s.teamA) + '">' + esc(s.teamA) + '</span><span class="mid">'
         + (res ? esc(sc[0] + " – " + sc[1]) : "vs") + '</span><span class="tm b' + cls(s.teamB) + '">' + esc(s.teamB) + '</span></div>';
     }
-    return '<div class="fogvs">' + esc(fogWhy(s)) + '</div>';
+    return '<div class="fogbox' + (small ? " sm" : "") + '">' + esc(fogWhy(s)) + '</div>';
   }
-  function fogWhy(s) {
-    const lk = sp.lockedBy(s.tournament);
-    if (lk.length) return "In the fog until you finish " + andList(lk.map(fullName));
-    if (!s.teamA || !s.teamB) return "Teams not decided yet";
-    return "In the fog until you reach this series";
-  }
-  const who = s => sp.teamsVisible(s) ? esc(s.teamA) + ' <span class="vsw">vs</span> ' + esc(s.teamB) : '<span class="bars" aria-label="Teams hidden"><i></i><em>vs</em><i></i></span>';
-  const whoText = s => sp.teamsVisible(s) ? esc(s.teamA + " vs " + s.teamB) : "In the fog";
-  function nextLine(s) {
-    if (sp.playable(s)) return fmtDay(s.day) + " · " + (s.videoId ? "Caedrel's upload" : "Caedrel's day VOD");
+  const who = s => sp.teamsVisible(s) ? esc(s.teamA) + '<span class="v">vs</span>' + esc(s.teamB) : '<span class="bars" aria-label="Teams hidden"><i></i><em>vs</em><i></i></span>';
+  function status(s) {
+    if (sp.playable(s)) return s.videoId ? "Caedrel's upload" : "Caedrel's day VOD";
     if (isLive(s)) return "Live now";
-    if (s.played) return "Played " + fmtDay(s.day) + (Date.now() - Date.parse(s.start) > 48 * 36e5 ? " · upload unknown" : " · upload expected");
-    return "Starts " + fmtDay(s.day) + " · " + esc(s.at || s.time);
+    if (s.played) return Date.now() - Date.parse(s.start) > 48 * 36e5 ? "Upload unknown" : "Upload expected soon";
+    return relDay(s.day) + " · " + fmtTime(s);
+  }
+  const segs = d => '<div class="segs" aria-hidden="true">' + d.list.map(s => '<i class="' + (sp.isWatched(s.id) ? "d" : sp.isSkipped(s.id) ? "s" : sp.isNext(s) ? "n" : "") + '"></i>').join("") + '</div>';
+
+  // One match day: header, the next series big, the day's series, and day actions.
+  function dayCard(d, hero) {
+    const nx = d.list.find(s => !sp.isDone(s.id)), idx = nx ? d.list.indexOf(nx) + 1 : 0;
+    const left = d.list.filter(s => s.played && !sp.isDone(s.id)).length;
+    let h = '<section class="card' + (hero ? " hero" : "") + ' ' + evCls(d.event) + '" aria-label="' + esc(fullName(d.tid) + ", day " + d.n) + '">'
+      + '<div class="ch"><span class="l"><span class="badge-ev">' + esc(evName(d.event)) + '</span><span class="t">' + esc((T(d.tid).name === evName(d.event) ? "" : T(d.tid).name + " · ") + "Day " + d.n) + '</span></span><span class="sub">' + relDay(d.day) + '</span></div>'
+      + segs(d);
+    if (nx) {
+      h += matchup(nx, !hero) + '<div class="sub">Series ' + idx + " of " + d.list.length + " · " + esc(nx.format) + " · " + esc(status(nx)) + '</div>';
+      if (sp.playable(nx)) h += '<a class="btn primary' + (hero ? " big" : "") + '" data-open="' + esc(nx.id) + '" href="' + watchHref(nx) + '">' + I.play + 'Watch</a>';
+      else if (isLive(nx)) h += '<a class="btn light' + (hero ? " big" : "") + '" data-open="' + esc(nx.id) + '" href="' + TWITCH_LIVE + '" target="_blank" rel="noopener">' + I.play + 'Watch live with Caedrel</a>';
+    }
+    h += '<div class="rows">' + d.list.map(dayRow).join("") + '</div>';
+    if (nx) h += '<div class="duo">' + (left ? '<button class="btn sm" type="button" data-act="day-done" data-day="' + esc(d.id) + '">Mark day watched</button>' : '<span></span>')
+      + '<button class="btn quiet sm" type="button" data-act="day-skip" data-day="' + esc(d.id) + '">Skip day</button></div>';
+    return h + '</section>';
+  }
+
+  function dayRow(s) {
+    if (sp.isAutoSkipped(s)) return '<div class="sr auto"><div class="h"><span class="tm">' + fmtTime(s) + '</span><span class="who">Not uploaded · skipped for you</span><span></span></div></div>';
+    const open = ui.open === s.id, next = sp.isNext(s), watched = sp.isWatched(s.id), skipped = sp.isSkipped(s.id);
+    const cls = ["sr"]; if (next) cls.push("next"); if (watched || skipped) cls.push("done"); if (open) cls.push("open");
+    const st = next ? "Next" : watched ? I.check : skipped ? "Skipped" : isLive(s) ? '<span class="pill live"><i></i>Live</span>' : sp.hasVideo(s) ? I.yt : "";
+    const can = sp.canOpen(s) || sp.isRevealed(s.tournament);
+    let h = '<div class="' + cls.join(" ") + '">' + (can ? '<button class="h" type="button" data-row="' + esc(s.id) + '" aria-expanded="' + open + '">' : '<div class="h">')
+      + '<span class="tm">' + fmtTime(s) + '</span><span class="who">' + who(s) + '</span><span class="st">' + st + '</span>' + (can ? '</button>' : '</div>');
+    if (open && can) h += '<div class="b">' + (sp.resultVisible(s) ? matchup(s, true) : "") + actions(s) + '</div>';
+    return h + '</div>';
+  }
+
+  function actions(s) {
+    const out = [];
+    if (sp.hasVideo(s)) out.push('<a class="btn primary sm" data-open="' + esc(s.id) + '" href="' + watchHref(s) + '">' + I.play + (sp.isWatched(s.id) ? "Watch again" : "Watch") + '</a>');
+    if (isLive(s)) out.push('<a class="btn light sm" href="' + TWITCH_LIVE + '" target="_blank" rel="noopener">Watch live</a>');
+    else if (twitchReady(s)) out.push('<a class="btn sm" data-open="' + esc(s.id) + '" href="' + twitchHref(s) + '">' + (sp.hasVideo(s) ? "Twitch backup" : "Twitch VOD") + '</a>');
+    if (sp.isNext(s)) {
+      if (s.played) out.push('<button class="btn quiet sm" type="button" data-act="watch" data-id="' + esc(s.id) + '">Mark watched</button>');
+      out.push('<button class="btn quiet sm" type="button" data-act="skip" data-id="' + esc(s.id) + '">Skip</button>');
+    }
+    const last = lastManual(s.tournament);
+    if (last && last.id === s.id) out.push('<button class="btn quiet sm" type="button" data-act="undo" data-id="' + esc(s.id) + '">Undo</button>');
+    return '<div class="acts">' + out.join("") + '</div>';
+  }
+
+  // A compact day line (later or watched days); tap to open its series.
+  function dayItem(d) {
+    const open = !!ui.openDay[d.id], done = sp.dayDone(d), tk = todayKey(), x = dObj(d.day);
+    const end = done ? I.check : d.list.some(isLive) ? '<span class="pill live"><i></i>Live</span>' : sp.dayReady(d) ? '<span class="pill ready">Ready</span>'
+      : d.day >= tk ? '<span class="num">' + fmtTime(d.list[0]) + '</span>' : "";
+    const n = d.list.length, w = d.list.filter(s => sp.isWatched(s.id)).length;
+    let h = '<div class="' + evCls(d.event) + '"><button class="item" type="button" data-day-toggle="' + esc(d.id) + '" aria-expanded="' + open + '"><span class="date">'
+      + (x ? '<small>' + DOW[x.getDay()] + '</small><b>' + x.getDate() + '</b>' : "") + '</span><span class="tx"><span class="t1">Day ' + d.n + (d.day === tk ? " · today" : "") + '</span><span class="sub">'
+      + (x ? MON[x.getMonth()] + " " + x.getDate() + " · " : "") + plural(n, "series", "series") + " from " + fmtTime(d.list[0]) + (w && !done ? " · " + w + " watched" : "") + '</span></span><span class="end">' + end + (open ? I.chevD : I.chev) + '</span></button>';
+    if (open) h += '<div class="dayx"><div class="rows">' + d.list.map(dayRow).join("") + '</div></div>';
+    return h + '</div>';
+  }
+
+  function startCard(t) {
+    const day = startDay(t.id), x = dObj(day), first = (sp.ix.byT[t.id] || [])[0];
+    const nd = sp.days(t.id).length, lk = (t.feeders || []).filter(f => !sp.tDone(f));
+    let h = '<section class="card ' + evCls(t.event) + '"><div class="start"><div class="cal">' + (x ? '<small>' + MON[x.getMonth()] + '</small><b>' + x.getDate() + '</b>' : "<b>?</b>") + '</div>'
+      + '<div class="tx"><div class="ttl">' + esc(fullName(t.id)) + '</div><div class="sub">Starts ' + esc(fmtDay(day)) + (first ? " · " + fmtTime(first) : "") + (x ? " · " + inDays(x.getTime()) : "")
+      + (nd ? " · " + plural(nd, "match day", "match days") : "") + '</div></div></div>';
+    if (lk.length && !Progress.get().unlocked.includes(t.id))
+      h += '<div class="sub">Opens once ' + esc(andList(lk.map(fullName))) + (lk.length === 1 ? " is" : " are") + ' watched, since who qualified tells you how those went.</div><button class="link" type="button" data-act="unlock" data-tid="' + esc(t.id) + '">Unlock early</button>';
+    return h + '</section>';
+  }
+  function lockCard(t) {
+    return '<div class="lockc"><div class="ch"><span class="ttl" style="font-size:16px">' + esc(fullName(t.id)) + '</span>' + I.lock + '</div><div class="sub">In the fog until you finish '
+      + esc(andList(sp.lockedBy(t.id).map(fullName))) + '. Who plays here tells you how those went.</div><button class="link" type="button" data-act="unlock" data-tid="' + esc(t.id) + '">Unlock anyway</button></div>';
+  }
+
+  // Current day, a few next days, folded later and watched days, the reveal link.
+  function tournamentBody(tid, opts) {
+    const o = Object.assign({ hero: false, later: 3, progress: true }, opts);
+    const t = T(tid), ds = sp.days(tid);
+    if (!ds.length) return '<div class="empty">No match days scheduled yet.</div>';
+    if (!sp.started(tid)) return startCard(t);
+    if (sp.isLocked(tid)) return lockCard(t);
+    const cur = sp.currentDay(tid), ci = cur ? ds.indexOf(cur) : ds.length;
+    const doneDays = ds.filter(sp.dayDone), later = ds.slice(ci + 1).filter(d => !sp.dayDone(d));
+    let h = "";
+    if (o.progress) h += '<div class="prog ' + evCls(t.event) + '"><div class="ch"><span>' + (cur ? "Day " + cur.n + " of " + ds.length : "All " + ds.length + " days done") + '</span><span>'
+      + plural(doneDays.length, "day", "days") + ' watched</span></div><div class="segs" aria-hidden="true">' + ds.map(d => '<i class="' + (sp.dayDone(d) ? "d" : d === cur ? "n" : "") + '"></i>').join("") + '</div></div>';
+    h += cur ? dayCard(cur, o.hero) : '<div class="card ' + evCls(t.event) + '"><div class="ttl">' + esc(fullName(tid)) + ' done</div><div class="sub">Every match day watched or skipped.</div></div>';
+    if (later.length) {
+      const all = ui.allDays[tid], show = all ? later : later.slice(0, o.later);
+      h += '<div class="sec"><h2 class="cap">Next match days</h2><div class="list">' + show.map(dayItem).join("") + '</div>'
+        + (later.length > show.length ? '<button class="link" type="button" data-act="alldays" data-tid="' + esc(tid) + '">Show all ' + later.length + ' later days</button>' : "") + '</div>';
+    }
+    if (doneDays.length) {
+      const open = ui.showWatched[tid];
+      h += '<div class="sec"><button class="item" type="button" data-act="watched" data-tid="' + esc(tid) + '" aria-expanded="' + !!open + '"><span class="ico ok">' + I.check + '</span><span class="tx"><span class="t1">'
+        + plural(doneDays.length, "match day", "match days") + ' watched</span><span class="sub">' + (open ? "Hide" : "Show") + ' them</span></span>' + (open ? I.chevD : I.chev) + '</button>'
+        + (open ? '<div class="list">' + doneDays.map(dayItem).join("") + '</div>' : "") + '</div>';
+    }
+    h += sp.isRevealed(tid) ? '<button class="link" type="button" data-act="hide" data-tid="' + esc(tid) + '">Hide results</button>'
+      : '<button class="link" type="button" data-act="reveal" data-tid="' + esc(tid) + '">Reveal all results</button>';
+    return h;
   }
 
   // ---------- Up next ----------
   function viewUp() {
+    let h = '<div class="view">';
+    if (!ui.intro) h += '<section class="intro" aria-label="Welcome"><h2>Watch the season without spoilers</h2><ul>'
+      + '<li>Every <b>LCK and LEC</b> match day Caedrel puts on YouTube, plus <b>First Stand, MSI and Worlds</b>.</li>'
+      + '<li>Teams stay <b>in the fog</b> until you reach their series; results show only after you watched.</li>'
+      + '<li>Press <b>Watch</b>. When a video ends, it is ticked off and the next one is ready.</li></ul>'
+      + '<button class="btn sm" type="button" data-act="intro">Got it</button></section>';
+    if (!data.series.length) {
+      return h + '<div class="empty">' + (loadFailed ? 'Couldn\'t load the schedule.<button class="btn sm" type="button" data-act="retry">Try again</button>' : "Loading the season…") + '</div></div>';
+    }
     const cont = sp.continueOne(), queue = sp.queue();
-    let h = '<div class="view"><h1>Up next</h1>';
-    if (cont) {
-      h += '<section class="card" aria-label="Continue"><div class="rowh"><span class="eyebrow">' + esc(fullName(cont.tournament)) + (cont.block ? " · " + esc(cont.block) : "")
-        + '</span><span class="sub">' + esc(cont.format) + '</span></div>' + matchup(cont) + '<div class="sub">' + nextLine(cont) + '</div>'
-        + '<a class="btn primary big" data-open="' + esc(cont.id) + '" href="' + watchHref(cont) + '">' + I.play + 'Watch</a>'
-        + '<div class="center"><button class="btn quiet" type="button" data-act="skip" data-id="' + esc(cont.id) + '">Skip series</button></div></section>';
-    } else if (!data.series.length) {
-      h += '<div class="empty">No schedule yet. The data job fills this in once the season is on lolesports.</div>';
-    } else {
-      h += '<div class="empty">' + (queue.length ? "Nothing to watch right now. New series appear here once Caedrel's uploads are in." : "All caught up.") + '</div>';
-    }
-    // Everything else that is waiting, one line per league tournament.
-    const rest = queue.filter(s => s !== cont && ev(s.event).kind === "league");
-    const intl = intlRow();
-    if (rest.length || intl) {
-      h += '<section aria-label="Also waiting"><h2 class="cap">Also waiting</h2><div class="list">';
-      h += rest.map(s => {
-        const n = sp.waitingIn(s.tournament);
-        return '<a class="item" href="#' + esc(tabOf(s)) + '"><span class="ic">' + esc(evName(s.event)) + '</span><span class="tx"><span class="t1">' + whoText(s) + '</span><span class="sub">'
-          + esc(tName(s.tournament)) + " · " + (n ? n + " series waiting" : nextLine(s)) + '</span></span>' + I.chev + '</a>';
-      }).join("");
-      h += intl + '</div></section>';
-    }
+    h += '<div class="sec"><h1>Up next</h1>';
+    if (cont) h += dayCard(sp.dayOf(cont), true);
+    else h += '<div class="empty">' + (queue.length ? "Nothing ready to watch right now. The next match day shows up here once Caedrel's uploads are in." : "All caught up. New match days appear here as they're played.") + '</div>';
+    h += '</div>';
+    // Other match days ready to watch (the other league), one line each.
+    const ready = queue.filter(s => s !== cont && sp.playable(s));
+    if (ready.length) h += '<div class="sec"><h2 class="cap">Also ready</h2><div class="list">' + ready.map(readyItem).join("") + '</div></div>';
+    const coming = comingUp(queue, cont);
+    if (coming.length) h += '<div class="sec"><h2 class="cap">Coming up</h2><div class="list">' + coming.slice(0, 4).map(c => c.html).join("") + '</div></div>';
     return h + '</div>';
   }
-  // Internationals on Up next: live now, or the next live broadcast within a month.
-  function intlRow() {
-    const ik = intlKeys();
-    const live = data.series.find(s => ik.includes(s.event) && isLive(s) && !sp.isLocked(s.tournament));
-    if (live) return '<a class="item" href="#intl"><span class="ic live">LIVE</span><span class="tx"><span class="t1">' + esc(fullName(live.tournament)) + ' is live</span><span class="sub">Watch with Caedrel</span></span>' + I.chev + '</a>';
-    const up = data.series.filter(s => ik.includes(s.event) && !s.played && bStart(s) > Date.now()).sort((a, b) => bStart(a) - bStart(b))[0];
-    if (up && bStart(up) - Date.now() < 30 * 864e5)
-      return '<a class="item dashed" href="#intl"><span class="ic grey">' + I.cal + '</span><span class="tx"><span class="t1">' + esc(fullName(up.tournament)) + ' goes live</span><span class="sub">'
-        + fmtDay(up.day) + " · " + esc(up.time) + ' · watch with Caedrel</span></span><span class="end">' + inDays(bStart(up)) + '</span></a>';
-    return "";
+  function readyItem(s) {
+    const d = sp.dayOf(s), w = d.list.filter(x => sp.isDone(x.id)).length;
+    return '<a class="item ' + evCls(s.event) + '" href="#' + esc(tabOf(s.event)) + '"><span class="badge-ev">' + esc(evName(s.event)) + '</span><span class="tx"><span class="t1">'
+      + esc((T(s.tournament).name === evName(s.event) ? "" : T(s.tournament).name + " · ") + "Day " + d.n) + '</span><span class="sub">' + esc(fmtDay(d.day)) + " · " + plural(d.list.length, "series", "series")
+      + (w ? " · " + w + " watched" : "") + '</span></span>' + I.chev + '</a>';
+  }
+  // Live internationals, next match days that aren't ready yet, and tournaments about to start.
+  function comingUp(queue, cont) {
+    const out = [], ik = intlKeys(), now = Date.now();
+    const liveS = data.series.find(s => ik.includes(s.event) && isLive(s));
+    if (liveS) out.push({ t: 0, html: '<a class="item" href="#intl"><span class="ico live">LIVE</span><span class="tx"><span class="t1">' + esc(fullName(liveS.tournament)) + ' is live</span><span class="sub">Watch along with Caedrel</span></span>' + I.chev + '</a>' });
+    queue.filter(s => s !== cont && !sp.playable(s) && !isLive(s)).forEach(s => {
+      const d = sp.dayOf(s), x = dObj(d.day);
+      out.push({ t: s.played ? now : Date.parse(s.start), html: '<a class="item ' + evCls(s.event) + '" href="#' + esc(tabOf(s.event)) + '"><span class="date">' + (x ? '<small>' + DOW[x.getDay()] + '</small><b>' + x.getDate() + '</b>' : "")
+        + '</span><span class="tx"><span class="t1">' + esc(fullName(s.tournament)) + ' · Day ' + d.n + '</span><span class="sub">' + esc(status(s)) + '</span></span>' + I.chev + '</a>' });
+    });
+    data.tournaments.filter(t => !sp.started(t.id) && sp.ix.byT[t.id] && sp.ix.byT[t.id].length).forEach(t => {
+      const ms = sp.firstStart(t.id); if (!(ms - now < 60 * 864e5)) return;
+      if (out.some(o => o.tid === t.id)) return;
+      const x = dObj(startDay(t.id)), lk = (t.feeders || []).filter(f => !sp.tDone(f));
+      out.push({ t: ms, tid: t.id, html: '<a class="item dashed ' + evCls(t.event) + '" href="#' + esc(tabOf(t.event)) + '"><span class="date">' + (x ? '<small>' + MON[x.getMonth()] + '</small><b>' + x.getDate() + '</b>' : "")
+        + '</span><span class="tx"><span class="t1">' + esc(fullName(t.id)) + ' starts</span><span class="sub">' + esc(fmtDay(startDay(t.id))) + (isIntl(t.event) ? " · watch live with Caedrel" : "")
+        + (lk.length && isIntl(t.event) ? " · after " + esc(andList(lk.map(fullName))) : "") + '</span></span><span class="end">' + inDays(ms) + '</span></a>' });
+    });
+    return out.sort((a, b) => a.t - b.t);
   }
 
   // ---------- League tab ----------
   function pickTournament(key) {
     const ts = data.tournaments.filter(t => t.event === key);
     if (ts.some(t => t.id === ui.t[key])) return ui.t[key];
-    const t = ts.find(t => !sp.tDone(t.id) && (sp.ix.byT[t.id] || []).some(s => s.played)) || ts.find(t => !sp.tDone(t.id)) || ts[ts.length - 1];
+    const q = sp.queue().find(s => s.event === key);
+    if (q) return q.tournament;
+    const t = ts.find(t => !sp.tDone(t.id)) || ts[ts.length - 1];
     return t ? t.id : null;
   }
   function viewLeague(key) {
-    const ts = data.tournaments.filter(t => t.event === key);
-    const tid = pickTournament(key);
+    const ts = data.tournaments.filter(t => t.event === key), tid = pickTournament(key);
     let h = '<div class="view"><div class="lhead"><h1>' + esc(evName(key)) + '</h1>';
     if (ts.length > 1) h += '<label class="select"><select data-pick="' + esc(key) + '" aria-label="Choose split">'
-      + ts.map(t => '<option value="' + esc(t.id) + '"' + (t.id === tid ? " selected" : "") + '>' + esc(t.name) + '</option>').join("") + '</select>' + I.down + '</label>';
+      + ts.map(t => '<option value="' + esc(t.id) + '"' + (t.id === tid ? " selected" : "") + '>' + esc(t.name) + (sp.tDone(t.id) ? " ✓" : "") + '</option>').join("") + '</select>' + I.down + '</label>';
     h += '</div>';
     if (!tid) return h + '<div class="empty">Nothing scheduled yet.</div></div>';
     return h + tournamentBody(tid) + '</div>';
   }
 
-  // Progress, next card, schedule and the reveal link of one tournament.
-  function tournamentBody(tid) {
-    const list = sp.ix.byT[tid] || [];
-    const done = list.filter(s => sp.isDone(s.id)).length;
-    let h = '<div class="prog"><div class="rowh"><span>' + done + " of " + list.length + ' series done</span></div><div class="bar"><i style="width:'
-      + (list.length ? Math.round(done / list.length * 100) : 0) + '%"></i></div></div>';
-    const nx = sp.nextOf(tid), lk = sp.lockedBy(tid);
-    if (lk.length) {
-      h += '<div class="lockc"><div class="rowh"><span class="sub">In the fog until you finish ' + esc(andList(lk.map(fullName))) + '. Who plays here tells you how those went.</span>' + I.lock + '</div>'
-        + '<button class="link" type="button" data-act="unlock" data-tid="' + esc(tid) + '">Unlock anyway</button></div>';
-    } else if (nx) {
-      h += '<section class="nextc" aria-label="Next"><span class="tx"><span class="k">Next</span><span class="t1">' + whoText(nx) + '</span><span class="sub">' + nextLine(nx) + " · " + esc(nx.format) + '</span></span>'
-        + (sp.playable(nx) ? '<a class="btn primary" data-open="' + esc(nx.id) + '" href="' + watchHref(nx) + '">' + I.play + 'Watch</a>' : "") + '</section>';
-    } else if (list.length) {
-      h += '<div class="nextc plain"><span class="tx"><span class="t1">' + esc(fullName(tid)) + ' done</span><span class="sub">Every series watched or skipped.</span></span></div>';
-    }
-    h += schedule(tid);
-    h += '<div class="lfoot">' + (sp.isRevealed(tid) ? '<button class="link" type="button" data-act="hide" data-tid="' + esc(tid) + '">Hide results</button>'
-      : '<button class="link" type="button" data-act="reveal" data-tid="' + esc(tid) + '">Reveal all results</button>') + '</div>';
-    return h;
-  }
-
-  function schedule(tid) {
-    const list = sp.ix.byT[tid] || [];
-    if (!list.length) return '<div class="empty">No series scheduled yet.</div>';
-    const days = [];
-    list.forEach(s => { let d = days[days.length - 1]; if (!d || d.day !== s.day) days.push(d = { day: s.day, items: [] }); d.items.push(s); });
-    let lead = 0;
-    while (lead < days.length && days[lead].items.every(s => sp.isDone(s.id))) lead++;
-    const showDone = ui.showDone[tid], all = ui.all[tid] || sp.isRevealed(tid);
-    let h = '<div class="sched">';
-    if (lead) {
-      const n = days.slice(0, lead).reduce((a, d) => a + d.items.length, 0);
-      h += '<button class="fold" type="button" data-act="fold" data-tid="' + esc(tid) + '" aria-expanded="' + !!showDone + '"><span class="l">' + I.check + lead + (lead === 1 ? " day" : " days") + " · " + n + ' series done</span><span>' + (showDone ? "Hide" : "Show") + '</span></button>';
-    }
-    const from = showDone ? 0 : lead, upto = all ? days.length : Math.min(days.length, lead + 3);
-    const tk = todayKey();
-    days.slice(from, upto).forEach(d => {
-      h += '<div class="dayg"><h3>' + (d.day === tk ? '<span class="today">Today · </span>' : "") + fmtDay(d.day) + '</h3>' + d.items.map(row).join("") + '</div>';
-    });
-    const hidden = days.slice(upto).reduce((a, d) => a + d.items.length, 0);
-    if (hidden) h += '<button class="more" type="button" data-act="all" data-tid="' + esc(tid) + '">' + hidden + ' more series in the fog · show all</button>';
-    return h + '</div>';
-  }
-
-  function row(s) {
-    if (sp.isAutoSkipped(s)) return '<div class="srow auto"><div class="head"><span class="tm">' + esc(s.at || s.time) + '</span><span class="who">Not uploaded · skipped for you</span><span></span></div></div>';
-    const cls = ["srow"], open = ui.open === s.id;
-    const watched = sp.isWatched(s.id), skipped = sp.isSkipped(s.id), next = sp.isNext(s);
-    if (next) cls.push("next"); if (watched || skipped) cls.push("done"); if (open) cls.push("open");
-    let tag = "";
-    if (next) tag = "Next";
-    else if (watched) tag = I.check;
-    else if (skipped) tag = "Skipped";
-    else if (isLive(s)) tag = "Live";
-    else if (sp.hasVideo(s)) tag = I.yt;
-    let h = '<div class="' + cls.join(" ") + '"><button class="head" type="button" data-row="' + esc(s.id) + '" aria-expanded="' + open + '"><span class="tm">' + esc(s.at || s.time) + '</span><span class="who">'
-      + who(s) + '</span><span class="tag">' + tag + '</span></button>';
-    if (open) h += '<div class="body">' + (sp.resultVisible(s) || !sp.teamsVisible(s) ? matchup(s, true) : "") + actions(s) + '</div>';
-    return h + '</div>';
-  }
-
-  function actions(s) {
-    const out = [];
-    if (sp.canOpen(s)) {
-      if (sp.hasVideo(s)) out.push('<a class="btn primary" data-open="' + esc(s.id) + '" href="' + watchHref(s) + '">' + I.play + 'Watch</a>');
-      if (isLive(s)) out.push('<a class="btn light" data-open="' + esc(s.id) + '" href="' + TWITCH_LIVE + '" target="_blank" rel="noopener">Watch live</a>');
-      else if (twitchReady(s)) out.push('<a class="btn" data-open="' + esc(s.id) + '" href="' + twitchHref(s) + '">' + (sp.hasVideo(s) ? "Twitch backup" : "Twitch VOD") + '</a>');
-    }
-    if (sp.isNext(s)) {
-      if (s.played) out.push('<button class="btn quiet" type="button" data-act="watch" data-id="' + esc(s.id) + '">Mark watched</button>');
-      out.push('<button class="btn quiet" type="button" data-act="skip" data-id="' + esc(s.id) + '">Skip</button>');
-    }
-    const last = lastManual(s.tournament);
-    if (last && last.id === s.id) out.push('<button class="btn quiet" type="button" data-act="undo" data-id="' + esc(s.id) + '">Undo</button>');
-    if (!out.length) return '<div class="sub">' + (sp.isLocked(s.tournament) ? fogWhy(s) : "Opens when you reach this series.") + '</div>';
-    return '<div class="acts">' + out.join("") + '</div>';
-  }
-
   // ---------- Internationals tab ----------
   function viewIntl() {
-    const ik = intlKeys();
-    const ts = data.tournaments.filter(t => ik.includes(t.event));
+    const ik = intlKeys(), ts = data.tournaments.filter(t => ik.includes(t.event)).sort((a, b) => String(a.start).localeCompare(String(b.start)));
     let h = '<div class="view"><h1>Internationals</h1>';
-    if (!ts.length) return h + '<div class="empty">No international events scheduled yet.</div></div>';
-    const liveT = ts.filter(t => (sp.ix.byT[t.id] || []).some(isLive) && !sp.isLocked(t.id));
-    const others = ts.filter(t => !liveT.includes(t));
-    liveT.forEach(t => {
-      const list = sp.ix.byT[t.id], now = list.find(isLive), today = list.filter(s => s.day === now.day);
-      h += '<section class="card live" aria-label="' + esc(fullName(t.id)) + ', live now"><div class="rowh"><span class="ttl">' + esc(fullName(t.id)) + '</span><span class="live-pill"><i></i>LIVE</span></div>'
-        + '<div class="sub">' + esc(now.block || "") + (now.block ? " · " : "") + "started " + esc(now.time) + '</div>'
-        + '<a class="btn light big" href="' + TWITCH_LIVE + '" target="_blank" rel="noopener" data-open="' + esc(now.id) + '">' + I.play + 'Watch live with Caedrel</a>'
-        + '<div class="mini">' + today.map(s => '<div class="r' + (s === now ? " now" : "") + '"><span class="tm">' + esc(s.at || s.time) + '</span><span class="who">' + who(s) + '</span><span class="tag">'
-          + (s === now ? "Now" : s.played ? (sp.isDone(s.id) ? "Done" : "Played") : "") + '</span></div>').join("") + '</div>'
-        + '<div class="sub">Missed one? Caedrel\'s YouTube uploads appear here afterwards.</div></section>';
+    if (!ts.length) return h + '<div class="empty">No international events scheduled yet. First Stand, MSI and Worlds show up here once Riot publishes them.</div></div>';
+    const active = ts.filter(t => sp.started(t.id) && !sp.tDone(t.id));
+    const upcoming = ts.filter(t => !sp.started(t.id));
+    const done = ts.filter(t => sp.started(t.id) && sp.tDone(t.id));
+    active.forEach(t => {
+      const live = (sp.ix.byT[t.id] || []).find(isLive);
+      if (live && !sp.isLocked(t.id)) h += liveCard(t, live);
+      h += '<div class="sec">' + (live ? "" : '<h2 class="cap">' + esc(fullName(t.id)) + '</h2>') + tournamentBody(t.id, { later: 2 }) + '</div>';
     });
-    if (others.length) {
-      h += '<section aria-label="This season"><h2 class="cap">This season</h2><div class="list">';
-      others.forEach(t => {
-        const list = sp.ix.byT[t.id] || [], done = list.filter(s => sp.isDone(s.id)).length;
-        if (sp.isLocked(t.id)) {
-          h += '<div class="lockc"><div class="rowh"><span class="tx"><span class="ttl" style="font-size:15px">' + esc(fullName(t.id)) + '</span><br><span class="sub">In the fog until you finish '
-            + esc(andList(sp.lockedBy(t.id).map(fullName))) + '</span></span>' + I.lock + '</div><button class="link" type="button" data-act="unlock" data-tid="' + esc(t.id) + '">Unlock anyway</button></div>';
-        } else if (list.length && done === list.length) {
-          h += '<button class="item" type="button" data-act="sched" data-tid="' + esc(t.id) + '" aria-expanded="' + !!ui.sched[t.id] + '" style="text-align:left;cursor:pointer"><span class="ic ok">' + I.check + '</span><span class="tx"><span class="t1">' + esc(fullName(t.id))
-            + '</span><span class="sub">' + done + " of " + list.length + ' done</span></span>' + I.chev + '</button>';
-          if (ui.sched[t.id]) h += schedule(t.id);
-        } else {
-          const nx = sp.nextOf(t.id);
-          h += '<section class="card" aria-label="' + esc(fullName(t.id)) + '"><div class="rowh"><span class="ttl">' + esc(fullName(t.id)) + '</span><span class="sub">' + done + " of " + list.length + ' done</span></div>';
-          if (nx) h += matchup(nx, true) + '<div class="sub">' + nextLine(nx) + " · " + esc(nx.format) + '</div>' + actions(nx);
-          h += '<button class="fold" type="button" data-act="sched" data-tid="' + esc(t.id) + '" aria-expanded="' + !!ui.sched[t.id] + '"><span class="l">Schedule</span><span>' + (ui.sched[t.id] ? "Hide" : "Show") + '</span></button>';
-          if (ui.sched[t.id]) h += schedule(t.id);
-          h += '</section>';
-        }
-      });
-      h += '</div></section>';
-    }
+    if (upcoming.length) h += '<div class="sec"><h2 class="cap">Coming up</h2>' + upcoming.map(startCard).join("") + '</div>';
+    if (done.length) h += '<div class="sec"><h2 class="cap">Earlier this season</h2><div class="list">' + done.map(t => '<a class="item ' + evCls(t.event) + '" href="#intl" data-act="watched" data-tid="' + esc(t.id) + '"><span class="ico ok">' + I.check
+      + '</span><span class="tx"><span class="t1">' + esc(fullName(t.id)) + '</span><span class="sub">' + plural(sp.days(t.id).length, "match day", "match days") + ' done</span></span>' + (ui.showWatched[t.id] ? I.chevD : I.chev) + '</a>'
+      + (ui.showWatched[t.id] ? '<div class="list">' + sp.days(t.id).map(dayItem).join("") + '</div>' : "")).join("") + '</div></div>';
     return h + '</div>';
+  }
+  function liveCard(t, now) {
+    const today = (sp.ix.byT[t.id] || []).filter(s => s.day === now.day);
+    return '<section class="card live" aria-label="' + esc(fullName(t.id)) + ', live now"><div class="ch"><span class="ttl">' + esc(fullName(t.id)) + '</span><span class="pill live"><i></i>LIVE</span></div>'
+      + '<div class="sub">Started ' + esc(now.time) + " · " + plural(today.length, "series", "series") + ' today</div>'
+      + '<a class="btn light big" href="' + TWITCH_LIVE + '" target="_blank" rel="noopener">' + I.play + 'Watch live with Caedrel</a>'
+      + '<div class="sub">Missed some? Caedrel\'s YouTube uploads show up below once they\'re in.</div></section>';
   }
 
   // ---------- Frame ----------
   const route = () => { const r = (location.hash || "#up").slice(1); return r === "intl" || r === "up" || leagues().some(e => e.key === r) ? r : "up"; };
   function renderTabs(r) {
-    const ik = intlKeys();
-    const liveIntl = data.series.some(s => ik.includes(s.event) && isLive(s) && !sp.isLocked(s.tournament));
-    const tabs = [["up", "Up next", I.tabUp]].concat(leagues().map(e => [e.key, e.name, I.tabLeague]));
-    if (data.tournaments.some(t => ik.includes(t.event)) || !data.series.length) tabs.push(["intl", "Internationals", I.tabIntl]);
+    const ik = intlKeys(), liveIntl = data.series.some(s => ik.includes(s.event) && isLive(s));
+    const tabs = [["up", "Up next", I.tabUp]].concat(leagues().map(e => [e.key, e.name, I.tabLeague]), [["intl", "Internationals", I.tabIntl]]);
     $("tabs").style.gridTemplateColumns = "repeat(" + tabs.length + ",minmax(0,1fr))";
     $("tabs").innerHTML = tabs.map(([k, n, ic]) => '<a href="#' + k + '"' + (k === r ? ' aria-current="page"' : "") + '>' + ic + '<span>' + esc(n) + '</span>'
-      + (k === "intl" && liveIntl ? '<span class="badge" aria-label="live"></span>' : "") + '</a>').join("");
+      + (k === "intl" && liveIntl ? '<span class="badge" aria-label="live now"></span>' : "") + '</a>').join("");
   }
   function renderStatus() {
     const st = data.status || {};
     $("dryrun").hidden = !data.dryRun;
-    $("dryrun").innerHTML = '<b>Test run on the ' + esc(data.season) + ' season.</b> Everything here already happened; it switches to ' + esc((data.season || 0) + 1) + ' once that season is on lolesports.';
+    $("dryrun").textContent = "Test run · " + (data.season || "");
+    $("dryrun").title = "A test run on the " + data.season + " season: everything here already happened. It switches to " + ((data.season || 0) + 1) + " once that season is on lolesports.";
     const probs = [];
     if (st.checked) {
       if (st.schedule && st.schedule.ok === false) probs.push("schedule unreachable");
@@ -281,7 +307,7 @@
     $("status").textContent = t ? "Data checked " + DOW[t.getDay()] + " " + t.getDate() + " " + MON[t.getMonth()] + " " + String(t.getHours()).padStart(2, "0") + ":00" + (probs.length ? " · " + probs.join(", ") : "") : "";
     const ps = Progress.state();
     $("sdot").className = "sdot" + (ps === "synced" ? " ok" : ps === "error" ? " err" : "");
-    $("syncbtn").setAttribute("aria-label", { local: "Sync progress (this browser only)", loading: "Syncing", synced: "Progress synced", saving: "Saving progress", error: "Sync issue" }[ps]);
+    $("syncbtn").setAttribute("aria-label", { local: "Sync progress between devices", loading: "Syncing", synced: "Progress synced", saving: "Saving progress", error: "Sync issue" }[ps]);
   }
   function render() {
     sp = Spoiler.make(data, Progress.get());
@@ -289,6 +315,7 @@
     renderTabs(r); renderStatus();
     $("view").innerHTML = r === "up" ? viewUp() : r === "intl" ? viewIntl() : viewLeague(r);
     document.title = r === "up" ? "Fog of War" : (r === "intl" ? "Internationals" : evName(r)) + " · Fog of War";
+    try { sessionStorage.setItem("fow-seen", JSON.stringify([...seen])); } catch (e) {}
   }
 
   // ---------- Interaction ----------
@@ -300,35 +327,47 @@
     if (b && b.dataset.cf === "yes" && fn) fn();
   });
   const add = (k, id) => ({ t: "add", k, id }), rem = (k, id) => ({ t: "remove", k, id });
+  const dayById = id => { const tid = id.split("|")[0]; return sp.days(tid).find(d => d.id === id); };
 
   document.addEventListener("click", e => {
     const open = e.target.closest("[data-open]");
     if (open && !Progress.get().opened.includes(open.dataset.open)) Progress.change([add("opened", open.dataset.open)]);
     const r = e.target.closest("[data-row]");
     if (r) { ui.open = ui.open === r.dataset.row ? null : r.dataset.row; render(); return; }
+    const dt = e.target.closest("[data-day-toggle]");
+    if (dt) { ui.openDay[dt.dataset.dayToggle] = !ui.openDay[dt.dataset.dayToggle]; render(); return; }
     const a = e.target.closest("[data-act]");
     if (!a) return;
     const id = a.dataset.id, tid = a.dataset.tid;
     switch (a.dataset.act) {
       case "watch":
         if (Progress.get().opened.includes(id)) Progress.change([add("watched", id)]);
-        else ask("Mark as watched?", "You haven't opened a video for this series here.", "Mark watched", () => Progress.change([add("watched", id)]));
+        else ask("Mark as watched?", "You haven't opened a video for this series here. Its result will show.", "Mark watched", () => Progress.change([add("watched", id)]));
         break;
-      case "skip":
-        ask("Skip this series?", "The next series shows its teams. This result stays hidden.", "Skip", () => Progress.change([add("skipped", id)]));
-        break;
+      case "skip": ask("Skip this series?", "The next series shows its teams. This result stays hidden.", "Skip", () => Progress.change([add("skipped", id)])); break;
       case "undo": Progress.change([rem("watched", id), rem("skipped", id)]); break;
+      case "day-done": {
+        const d = dayById(a.dataset.day), ops = d ? sp.finishDayOps(d) : [];
+        if (ops.length) ask("Mark " + fmtDay(d.day) + " as watched?", plural(ops.length, "series", "series") + " will be ticked off and their results will show.", "Mark day watched", () => Progress.change(ops));
+        break;
+      }
+      case "day-skip": {
+        const d = dayById(a.dataset.day), ops = d ? sp.skipDayOps(d) : [];
+        if (ops.length) ask("Skip this match day?", "The next day opens up. Results of this day stay hidden.", "Skip day", () => Progress.change(ops));
+        break;
+      }
       case "reveal": ask("Reveal all results?", "Shows every team and result of " + fullName(tid) + ".", "Reveal", () => Progress.change([add("revealed", tid)])); break;
       case "hide": Progress.change([rem("revealed", tid)]); break;
-      case "unlock": ask("Unlock anyway?", "Who plays here can tell you how the earlier splits went.", "Unlock", () => Progress.change([add("unlocked", tid)])); break;
-      case "fold": ui.showDone[tid] = !ui.showDone[tid]; render(); break;
-      case "all": ui.all[tid] = true; render(); break;
-      case "sched": ui.sched[tid] = !ui.sched[tid]; render(); break;
+      case "unlock": ask("Unlock " + fullName(tid) + " early?", "Who plays here can tell you how the earlier splits went.", "Unlock", () => Progress.change([add("unlocked", tid)])); break;
+      case "alldays": ui.allDays[tid] = true; render(); break;
+      case "watched": e.preventDefault(); ui.showWatched[tid] = !ui.showWatched[tid]; render(); break;
+      case "intro": ui.intro = 1; store.set("fow-intro", 1); render(); break;
+      case "retry": load(); break;
     }
   });
   document.addEventListener("change", e => {
     const s = e.target.closest("[data-pick]");
-    if (s) { ui.t[s.dataset.pick] = s.value; ui.open = null; saveUI(); render(); }
+    if (s) { ui.t[s.dataset.pick] = s.value; ui.open = null; store.set("fow-split", ui.t); render(); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") { $("confirm").hidden = true; $("keydlg").hidden = true; pending = null; } });
   window.addEventListener("hashchange", () => { ui.open = null; render(); window.scrollTo(0, 0); });
@@ -351,8 +390,8 @@
     try {
       const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) throw new Error("data.json " + r.status);
-      data = await r.json();
-    } catch (e) { /* keep what we have; the footer shows the last check */ }
+      data = await r.json(); loadFailed = false;
+    } catch (e) { loadFailed = true; }
     render();
   }
   render(); load(); Progress.refresh();

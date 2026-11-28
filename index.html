@@ -10,18 +10,26 @@
 <title>Fog of War</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div class="fogbg" aria-hidden="true"></div>
+<div class="fog" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
 <div class="app">
   <header class="top">
     <a class="brand" href="#up" aria-label="Fog of War, Up next">
-      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-opacity=".3"/><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-opacity=".55"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
-      <span>Fog of War</span>
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><radialGradient id="mk" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#D3EBFF"/><stop offset=".55" stop-color="#A9D8FF"/><stop offset="1" stop-color="#A9D8FF" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="16" cy="16" r="15" fill="url(#mk)" opacity=".18"/>
+        <circle cx="16" cy="16" r="14" fill="none" stroke="#A9D8FF" stroke-opacity=".28" stroke-dasharray="2 3"/>
+        <circle cx="16" cy="16" r="9" fill="none" stroke="#A9D8FF" stroke-opacity=".6"/>
+        <circle cx="16" cy="16" r="4.2" fill="#D3EBFF"/>
+      </svg>
+      <span class="word">Fog of War</span>
     </a>
     <div class="topr">
+      <span class="chip" id="dryrun" hidden></span>
       <span class="issue" id="issue" hidden></span>
       <button class="iconbtn" id="syncbtn" type="button" aria-label="Sync progress">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.7M4 12a8 8 0 0 1 13.7-5.7"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
@@ -32,15 +40,13 @@
 
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 
-  <div class="note" id="dryrun" hidden></div>
-
   <main id="view" aria-live="polite"></main>
 
   <footer class="foot">
     <details>
       <summary>How it works</summary>
       <ul>
-        <li><b>Up next</b> picks the oldest series you can watch right now, across LCK and LEC. Watching a series to the end marks it as watched; you can undo it.</li>
+        <li><b>Up next</b> is the match day to watch now: the oldest one with Caedrel's uploads ready, across LCK and LEC. Watching a series to the end marks it as watched (with undo); "Mark day watched" does the whole day at once.</li>
         <li><b>Teams</b> show once every earlier series of that tournament is watched or skipped. Results show only after you watched a series. Skipping reveals nothing.</li>
         <li><b>Not uploaded:</b> a series Caedrel didn't put on YouTube within two days is skipped for you, result hidden.</li>
         <li><b>Internationals</b> stay in the fog until the league splits before them are done, because who qualified tells you who did well. Live events can be followed on Caedrel's stream.</li>

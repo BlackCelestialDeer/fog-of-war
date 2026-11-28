@@ -331,7 +331,8 @@ def main():
     tournaments, series = build(cfg, fetched)
     codes = {c for s in series for c in (s["teamA"], s["teamB"]) if c}
     rosters = refresh_rosters(codes)
-    match_videos(series, load("feed.json", {}).get("videos", []), rosters)
+    feed = load("feed.json", {}).get("videos", [])
+    match_videos(series, feed, rosters)
     for s in series:
         s.pop("_block", None)
     status["schedule"] = {"ok": True, "at": now}
@@ -340,6 +341,8 @@ def main():
         status["feed"] = fs
     status["checked"] = now
     status["missing"] = missing
+    # Where the upload history starts: before this, a missing video means "unknown", not "not uploaded".
+    status["feedSince"] = min((v["published"] for v in feed if v.get("published")), default="")
     events = [{"key": e["key"], "name": e["name"], "kind": e["kind"]} for e in cfg["events"]]
     out = {"season": cfg["season"], "dryRun": bool(cfg.get("dryRun")), "events": events, "tournaments": tournaments,
            "series": sorted(series, key=lambda s: (s["start"], s["id"])), "status": status}

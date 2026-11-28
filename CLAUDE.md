@@ -18,8 +18,11 @@ himself. That covers chat replies, commit messages, PR text, logs, test output a
 - `scripts/feed.py`: Caedrel's uploads into `feed.json` (RSS, page fallback).
 - `scripts/build.py`: lolesports schedule + uploads into `data.json`. Pure functions `build()` and
   `match_videos()` are tested in `tests/test_build.py`.
-- `spoiler.js`: the spoiler rule, shared by the app and `tests/spoiler.test.js`. Change it only with tests.
-- `index.html`, `app.css`, `app.js`: the app. `player.html`: the spoiler-free YouTube/Twitch player.
+- `spoiler.js`: the spoiler rule, shared by the app, the player and `tests/spoiler.test.js`. Change it only with tests.
+- `progress.js`: progress store and repo sync, shared by the app and the player.
+- `index.html`, `app.css`, `app.js`: the app (tabs: Up next, one per league, Internationals; hash routes).
+- `player.html`: the spoiler-free YouTube/Twitch player; opened with `s=<series id>` it marks the series
+  watched when the video ends and offers the next one.
 - `.github/workflows/data.yml`: the data job (10-minute watcher loop; one check on pipeline pushes).
 
 ## Checks

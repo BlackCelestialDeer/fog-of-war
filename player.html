@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <title>Fog of War · Player</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Theater player. Black page, the video as large as the screen allows.
    Two quiet glass pills appear on demand and fade while the video plays:
@@ -16,9 +17,9 @@
    "YouTube controls" switches to YouTube's own bar (quality, timeline) until switched back. */
 :root{
   color-scheme:dark;
-  --gold:#C8AA6E; --gold-hi:#F0E6D2; --hex:#0AC8B9; --ink:#ECE7DB; --muted:#9A968C;
+  --gold:#A9D8FF; --gold-hi:#CDE8FF; --hex:#A9D8FF; --ink:#EEF1F5; --muted:#98A2B0;
   --glass:rgba(18,20,26,.74); --glass-line:rgba(255,255,255,.09); --hover:rgba(255,255,255,.10);
-  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --f-ui:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1); --top:calc(60px + env(safe-area-inset-top));
 }
 *{box-sizing:border-box}
@@ -59,7 +60,7 @@ body.show .ctl{transform:translate(-50%,0)}
 .back{display:inline-flex;align-items:center;gap:4px;padding:0 12px 0 8px;font-size:13px}
 .ib[aria-pressed="true"]{background:var(--ink);color:#111}
 .ctl .ib{min-width:44px;height:38px}
-.ctl .pp{width:46px;height:46px;margin:0 6px;background:var(--gold);color:#111}
+.ctl .pp{width:46px;height:46px;margin:0 6px;background:var(--gold);color:#07131F}
 .ctl .pp:hover{background:var(--gold-hi)}
 .ib.yt:hover{color:#FF4343}
 body.native .sf-only{display:none}
@@ -69,7 +70,25 @@ body.native .sf-only{display:none}
 .cover{position:absolute;inset:0;z-index:2;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:24px;background:#000}
 .cover h2{margin:0;font-size:clamp(18px,3vw,24px);font-weight:700;color:var(--gold-hi)}
 .cover p{margin:0;color:var(--muted);font-size:14px;max-width:44ch}
-.btn{font:600 14px var(--f-ui);padding:10px 18px;border-radius:999px;border:1px solid rgba(200,170,110,.5);background:transparent;color:var(--gold-hi);cursor:pointer}
+.btn{font:600 14px var(--f-ui);padding:10px 18px;border-radius:999px;border:1px solid rgba(169,216,255,.4);background:transparent;color:var(--gold-hi);cursor:pointer}
+/* After a series: a sheet over the ended video. Marks the series as watched (undo), shows its result,
+   and offers the next one. */
+.end{position:fixed;left:50%;bottom:0;z-index:8;width:min(440px,100%);max-height:92dvh;overflow-y:auto;transform:translateX(-50%);display:grid;gap:16px;padding:12px 20px max(24px,env(safe-area-inset-bottom));
+  border-radius:24px 24px 0 0;background:#0C1016;border:1px solid rgba(255,255,255,.09);border-bottom:0;box-shadow:0 -24px 64px -24px rgba(0,0,0,.9)}
+.end .grab{justify-self:center;width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
+.end .rowh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.end .ok{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.end .ok i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(126,224,181,.15)}
+.end .undo{min-height:44px;padding:0 8px;border:0;background:none;color:var(--gold);font:600 14px var(--f-ui);cursor:pointer}
+.end .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04)}
+.end .vs b{font-size:24px;font-weight:700;overflow-wrap:anywhere}.end .vs b.r{text-align:right}.end .vs b.lose{opacity:.45}
+.end .vs span{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.end hr{margin:0;border:0;height:1px;background:rgba(255,255,255,.07)}
+.end .k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.end .t1{font-size:22px;font-weight:700;margin:2px 0}
+.end .sub{font-size:13px;color:var(--muted)}
+.end .play{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px;background:var(--gold);color:#07131F;font-size:16px;font-weight:600;text-decoration:none}
+.end .home{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--muted);font-size:14px;text-decoration:none}
 .msg{color:var(--muted);text-align:center;padding:24px;max-width:52ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -81,16 +100,16 @@ body.native .sf-only{display:none}
     <div class="layer" id="layer" aria-hidden="true"></div>
     <div class="cover" id="cover-load"><p id="loadmsg">Loading…</p></div>
     <div class="cover" id="cover-end" hidden>
-      <h2>Video finished</h2>
-      <p>Go back to the schedule and mark the series as watched.</p>
+      <h2 id="endh">Video finished</h2>
+      <p id="endp">Go back to Fog of War to pick the next series.</p>
       <button class="btn" type="button" id="again">Watch again</button>
     </div>
   </div>
 </main>
 
 <nav class="ui pill tl">
-  <a class="ib back" id="back" href="./" aria-label="Back to the schedule">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Schedule
+  <a class="ib back" id="back" href="./#up" aria-label="Back to Fog of War">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back
   </a>
 </nav>
 
@@ -113,6 +132,8 @@ body.native .sf-only{display:none}
   </button>
 </div>
 
+<section class="end" id="endsheet" aria-live="polite" hidden></section>
+
 <div class="ui pill ctl" id="ctl" role="toolbar" aria-label="Playback">
   <button class="ib" type="button" data-skip="-60" title="Back 1 minute" aria-label="Back 1 minute">−1m</button>
   <button class="ib" type="button" data-skip="-10" title="Back 10 seconds (←)" aria-label="Back 10 seconds">−10</button>
@@ -124,6 +145,8 @@ body.native .sf-only{display:none}
   <button class="ib" type="button" data-skip="60" title="Forward 1 minute" aria-label="Forward 1 minute">+1m</button>
 </div>
 
+<script src="spoiler.js"></script>
+<script src="progress.js"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search);
@@ -162,6 +185,7 @@ body.native .sf-only{display:none}
   function onState(state){
     playing=state==="playing";
     end.hidden=state!=="ended";
+    if(state==="ended") finished();
     if(playing) load.hidden=true;
     vis($("ic-play"),!playing); vis($("ic-pause"),playing); $("pp").setAttribute("aria-label",playing?"Pause":"Play");
     showUI(!playing);
@@ -198,6 +222,62 @@ body.native .sf-only{display:none}
 
   $("again").onclick=function(){ if(P){ P.seek(againAt); P.play(); } };
   var againAt=0;
+
+  // ---------- After a series ----------
+  // Opened from the app with s=<series id> (and part=N for a day VOD): when the video ends, the series is
+  // marked as watched (with undo) and the next one is offered. Combined uploads mark every series they
+  // cover; a day VOD marks its day after the last part. Results show only for what was just watched.
+  var sid=q.get("s"), part=parseInt(q.get("part")||"0",10), data=null, marked=[];
+  if(sid&&window.Progress&&Progress.get().opened.indexOf(sid)<0) Progress.change([{t:"add",k:"opened",id:sid}]);
+  if(sid) fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(d){ data=d; }).catch(function(){});
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function href(s){
+    var v=s.videoId||(s.dayVideos||[])[0]; if(!v) return "";
+    var p={v:v,s:s.id}; if(!s.videoId) p.part="1";
+    return "player.html?"+new URLSearchParams(p);
+  }
+  function finished(){
+    if(!sid||!data||!window.Spoiler||!window.Progress) return;
+    var sp=Spoiler.make(data,Progress.get()), s=sp.ix.byId[sid]; if(!s) return;
+    var sheet=$("endsheet");
+    var parts=(s.dayVideos||[]);
+    if(!s.videoId&&part&&part<parts.length){
+      $("endh").textContent="Part "+part+" done"; $("endp").textContent="The day continues in part "+(part+1)+".";
+      sheet.innerHTML='<div class="grab"></div><div class="k">Day VOD</div><div class="t1">Part '+(part+1)+' of '+parts.length+'</div>'
+        +'<a class="play" href="player.html?'+new URLSearchParams({v:parts[part],s:sid,part:String(part+1)})+'">Play part '+(part+1)+'</a><a class="home" href="./#up">Back to Up next</a>';
+      sheet.hidden=false; return;
+    }
+    // Which series this video covered, in play order, not yet watched.
+    // From this series onwards: consecutive series of the same broadcast day on the same upload (at most 4).
+    var list=sp.ix.byT[s.tournament]||[], i=list.indexOf(s), covered=[];
+    var same=function(x){ return x.day===s.day&&(s.videoId?x.videoId===s.videoId:JSON.stringify(x.dayVideos||[])===JSON.stringify(parts)); };
+    for(var j=i;j>=0&&j<list.length&&covered.length<(s.videoId?4:12)&&same(list[j]);j++) covered.push(list[j]);
+    marked=covered.filter(function(x){ return !sp.isWatched(x.id); }).map(function(x){ return x.id; });
+    if(marked.length) Progress.change(marked.map(function(id){ return {t:"add",k:"watched",id:id}; }));
+    showSheet(covered);
+  }
+  function showSheet(covered){
+    var sp=Spoiler.make(data,Progress.get()), sheet=$("endsheet");
+    var res=covered.map(function(x){
+      if(!sp.resultVisible(x)) return "";
+      var sc=Spoiler.scoreAB(x), l=function(t){ return x.winner&&x.winner!==t?' class="lose"':""; };
+      return '<div class="vs"><b'+l(x.teamA)+'>'+esc(x.teamA)+'</b><span>'+esc(sc[0]+" – "+sc[1])+'</span><b class="r'+(x.winner&&x.winner!==x.teamB?" lose":"")+'">'+esc(x.teamB)+'</b></div>';
+    }).join("");
+    var nx=sp.continueOne(), t=nx?sp.ix.tById[nx.tournament]:null;
+    var ev=function(k){ var e=(data.events||[]).filter(function(e){ return e.key===k; })[0]; return e?e.name:k; };
+    var tname=t?(t.name===ev(t.event)?t.name:ev(t.event)+" "+t.name):"";
+    var h='<div class="grab"></div><div class="rowh"><span class="ok"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7EE0B5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>'
+      +(covered.length>1?"Marked "+covered.length+" series as watched":"Marked as watched")+'</span>'+(marked.length?'<button class="undo" type="button" id="undo">Undo</button>':"")+'</div>'+res;
+    if(nx) h+='<hr><div><div class="k">Up next · '+esc(tname)+'</div><div class="t1">'+(sp.teamsVisible(nx)?esc(nx.teamA+" vs "+nx.teamB):"In the fog")+'</div><div class="sub">'+esc(nx.format||"")+" · Caedrel's upload</div></div>"
+      +'<a class="play" href="'+href(nx)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Play next</a>';
+    h+='<a class="home" href="./#up">Back to Up next</a>';
+    sheet.innerHTML=h; sheet.hidden=false;
+    var u=$("undo"); if(u) u.onclick=function(){
+      Progress.change(marked.map(function(id){ return {t:"remove",k:"watched",id:id}; })); marked=[];
+      sheet.innerHTML='<div class="grab"></div><div class="rowh"><span class="ok">Not marked as watched</span></div><a class="home" href="./#up">Back to Up next</a>';
+    };
+  }
+  $("again").addEventListener("click",function(){ $("endsheet").hidden=true; });
 
   function addScript(src){ var s=document.createElement("script"); s.src=src; document.head.appendChild(s); return s; }
   function hms(t){ t=Math.max(0,Math.floor(t)); return Math.floor(t/3600)+"h"+Math.floor(t%3600/60)+"m"+(t%60)+"s"; }

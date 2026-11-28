@@ -2,7 +2,7 @@
 const assert = require("assert");
 const Spoiler = require("../spoiler.js");
 
-const S = (id, t, order, a = "AAA", b = "BBB", played = true) => ({ id, tournament: t, order, teamA: a, teamB: b, played, winner: played ? a : "", score: played ? "2-0" : "", start: "2026-01-1" + order });
+const S = (id, t, order, a = "AAA", b = "BBB", played = true, videoId = "vid") => ({ id, tournament: t, order, teamA: a, teamB: b, played, winner: played ? a : "", score: played ? "2-0" : "", start: "2026-01-1" + order + "T18:00:00Z", videoId, dayVideos: [] });
 const data = {
   tournaments: [{ id: "w", event: "lec", feeders: [] }, { id: "m", event: "msi", feeders: ["w"] }],
   series: [S("w1", "w", 0), S("w2", "w", 1), S("w3", "w", 2, "AAA", "", false), S("m1", "m", 0)],
@@ -33,7 +33,7 @@ t("international event is locked until its feeders are done", () => {
   let sp = Spoiler.make(data, { watched: ["w1", "w2"] });
   assert(sp.isLocked("m"));
   assert(!sp.teamsVisible(data.series[3]));
-  assert.deepStrictEqual(sp.upNext().map(s => s.id), ["w3"]);
+  assert.deepStrictEqual(sp.queue().map(s => s.id), ["w3"]);
   sp = Spoiler.make(data, { watched: ["w1", "w2"], skipped: ["w3"] });
   assert(!sp.isLocked("m"));
   assert(sp.teamsVisible(data.series[3]));
@@ -46,5 +46,31 @@ t("unlock anyway and reveal override the lock", () => {
 t("only the next series and watched ones can be opened", () => {
   const sp = Spoiler.make(data, { watched: ["w1"] });
   assert(sp.canOpen(data.series[0]) && sp.canOpen(data.series[1]) && !sp.canOpen(data.series[2]));
+});
+t("a series without upload skips itself after two days, result hidden", () => {
+  const d = { tournaments: [{ id: "w", event: "lec", feeders: [] }], series: [S("a", "w", 0, "AAA", "BBB", true, ""), S("b", "w", 1)] };
+  const now = Date.parse("2026-01-20T00:00:00Z");
+  let sp = Spoiler.make(d, {}, { now });
+  assert(sp.isAutoSkipped(d.series[0]) && sp.isDone("a") && !sp.resultVisible(d.series[0]));
+  assert(sp.teamsVisible(d.series[1]));
+  sp = Spoiler.make(d, {}, { now: Date.parse("2026-01-10T20:00:00Z") });   // within two days: still waiting
+  assert(!sp.isAutoSkipped(d.series[0]));
+  sp = Spoiler.make(d, {}, { now, coveredSince: "2026-01-15T00:00:00Z" });   // before the known upload history
+  assert(!sp.isAutoSkipped(d.series[0]));
+  sp = Spoiler.make(d, {}, { now, autoSkip: false });
+  assert(!sp.isDone("a"));
+});
+t("continue picks the oldest playable next series across tournaments", () => {
+  const d = { tournaments: [{ id: "x", event: "lec", feeders: [] }, { id: "y", event: "lck", feeders: [] }],
+    series: [S("x1", "x", 3), S("y1", "y", 1), S("y2", "y", 2, "AAA", "BBB", false, "")] };
+  const sp = Spoiler.make(d, { watched: [] });
+  assert.strictEqual(sp.continueOne().id, "y1");
+  assert.strictEqual(Spoiler.make(d, { watched: ["y1"] }).continueOne().id, "x1");
+});
+t("a later split waits until the earlier split of that league is done", () => {
+  const d = { tournaments: [{ id: "s1", event: "lec", start: "2026-01-01", feeders: [] }, { id: "s2", event: "lec", start: "2026-03-01", feeders: [] }],
+    series: [S("a", "s1", 0), S("b", "s2", 1)] };
+  assert.deepStrictEqual(Spoiler.make(d, {}).queue().map(s => s.id), ["a"]);
+  assert.deepStrictEqual(Spoiler.make(d, { watched: ["a"] }).queue().map(s => s.id), ["b"]);
 });
 console.log(n + " passed");

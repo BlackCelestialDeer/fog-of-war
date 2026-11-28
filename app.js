@@ -287,7 +287,7 @@
   function renderTabs(r) {
     const ik = intlKeys(), liveIntl = data.series.some(s => ik.includes(s.event) && isLive(s));
     const tabs = [["up", "Up next", I.tabUp]].concat(leagues().map(e => [e.key, e.name, I.tabLeague]), [["intl", "Internationals", I.tabIntl]]);
-    $("tabs").style.gridTemplateColumns = "repeat(" + tabs.length + ",minmax(0,1fr))";
+    $("tabs").style.setProperty("grid-template-columns", "repeat(" + tabs.length + ",minmax(0,1fr))");
     $("tabs").innerHTML = tabs.map(([k, n, ic]) => '<a href="#' + k + '"' + (k === r ? ' aria-current="page"' : "") + '>' + ic + '<span>' + esc(n) + '</span>'
       + (k === "intl" && liveIntl ? '<span class="badge" aria-label="live now"></span>' : "") + '</a>').join("");
   }

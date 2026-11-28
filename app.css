@@ -60,13 +60,14 @@ a{color:var(--accent)}
 .tabs a[aria-current="page"]{color:var(--ink);font-weight:600}
 .tabs a[aria-current="page"] svg{color:var(--accent)}
 .tabs a .badge{position:absolute;top:5px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 2px var(--bg)}
+/* Desktop: the same bottom navigation, floating and centred instead of full width */
 @media (min-width:760px){
-  .app{padding-bottom:56px}
-  .tabs{position:static;display:flex;gap:2px;min-height:0;padding:4px;border:1px solid var(--line);border-radius:14px;background:rgba(11,15,20,.7);align-self:flex-start}
-  .tabs a{flex-direction:row;gap:8px;min-height:38px;padding:0 14px;font-size:13px}
-  .tabs a[aria-current="page"]{background:var(--glass);box-shadow:inset 0 0 0 1px var(--line-2)}
-  .tabs a svg{width:18px;height:18px}
-  .tabs a .badge{position:static;box-shadow:none}
+  .app{padding-bottom:120px}
+  .tabs{left:50%;right:auto;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;min-height:0;padding:6px;
+    border:1px solid var(--line-2);border-radius:22px;background:rgba(12,16,22,.78);box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
+  .tabs a{width:104px;min-height:54px;border-radius:16px}
+  .tabs a:hover{color:var(--ink);background:var(--glass-2)}
+  .tabs a[aria-current="page"]{background:var(--glass)}
 }
 
 /* Type */

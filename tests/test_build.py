@@ -19,7 +19,7 @@ def ev(mid, start, a, b, state="unstarted", wins=(0, 0), block="Week 1", bo=3):
 
 
 FETCHED = {
-    "lec": {"tournaments": [{"id": "tw", "slug": "lec_winter_2026", "startDate": "2026-01-15", "endDate": "2026-03-01"}],
+    "lec": {"tournaments": [{"id": "tw", "slug": "lec_split_1_2026", "startDate": "2026-01-15", "endDate": "2026-03-01"}],
             "events": [ev("m1", "2026-01-17T16:00:00Z", "AAA", "BBB", "completed", (2, 1)),
                        ev("m2", "2026-01-17T18:00:00Z", "CCC", "DDD", "completed", (0, 2)),
                        ev("m3", "2026-01-18T16:00:00Z", "AAA", "CCC", "completed", (2, 0)),
@@ -36,7 +36,7 @@ class BuildTest(unittest.TestCase):
 
     def test_tournaments_and_names(self):
         names = {t["id"]: t["name"] for t in self.ts}
-        self.assertEqual(names, {"tw": "Winter", "tm": "MSI"})
+        self.assertEqual(names, {"tw": "Split 1", "tm": "MSI"})
 
     def test_feeders(self):
         t = {t["id"]: t for t in self.ts}

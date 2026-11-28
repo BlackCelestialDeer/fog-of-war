@@ -121,8 +121,8 @@ def refresh_rosters(codes):
 # ---------- Shaping ----------
 
 def tournament_name(slug, event_name, season):
-    """lec_winter_2026 -> Winter; lck_cup_2026 -> Cup; worlds_2026 -> Worlds."""
-    words = [w for w in slug.split("_") if w and w != str(season) and not w.isdigit()]
+    """lec_split_1_2026 -> Split 1; lec_winter_2026 -> Winter; worlds_2026 -> Worlds."""
+    words = [w for w in slug.split("_") if w and w != str(season) and not re.fullmatch(r"(19|20)\d\d", w)]
     drop = {w.lower() for w in event_name.split()} | {"fst"}
     rest = [w for w in words if w.lower() not in drop]
     return " ".join(w.capitalize() for w in rest) or event_name
@@ -220,6 +220,8 @@ def match_videos(series, feed, rosters):
     for (ev, b), lst in sorted(blocks.items(), key=lambda kv: kv[0][1]):
         for t in dict.fromkeys(s["tournament"] for s in lst):
             tdays.setdefault(t, []).append((ev, b))
+    for s in series:
+        s["videoId"], s["dayVideos"] = "", []
     covers, day_parts = {}, {}
     for v in sorted(feed, key=lambda v: v.get("published", "")):
         try:
@@ -339,7 +341,7 @@ def main():
     status["checked"] = now
     status["missing"] = missing
     events = [{"key": e["key"], "name": e["name"], "kind": e["kind"]} for e in cfg["events"]]
-    out = {"season": cfg["season"], "events": events, "tournaments": tournaments,
+    out = {"season": cfg["season"], "dryRun": bool(cfg.get("dryRun")), "events": events, "tournaments": tournaments,
            "series": sorted(series, key=lambda s: (s["start"], s["id"])), "status": status}
     json.dump(out, open("data.json", "w"), indent=1, ensure_ascii=False)
     per = {}

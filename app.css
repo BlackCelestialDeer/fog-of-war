@@ -40,6 +40,10 @@ h1{margin:0;font:700 20px/1.1 var(--f-head);letter-spacing:-.01em}
 .btn-pill:hover{border-color:var(--line-2);color:var(--ink)}
 .btn-pill.warn{color:var(--warn);border-color:rgba(242,182,97,.4)}
 
+/* Test-run note */
+.note{padding:var(--s3) var(--s4);border:1px solid rgba(242,182,97,.35);border-radius:var(--r-box);background:rgba(242,182,97,.07);color:var(--muted);font-size:14px}
+.note b{color:var(--ink)}
+
 /* Sections */
 .sec{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
 .sh{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}

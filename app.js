@@ -143,7 +143,9 @@
 
   function renderStatus() {
     const st = data.status || {};
-    $("season").textContent = data.season ? data.season + " season" : "Loading season";
+    $("season").textContent = data.season ? data.season + " season" + (data.dryRun ? " · test run" : "") : "Loading season";
+    $("dryrun").hidden = !data.dryRun;
+    $("dryrun").innerHTML = '<b>Test run on the ' + esc(data.season) + ' season.</b> Everything here already happened; it is here to check the app against a full season. It switches to ' + esc((data.season || 0) + 1) + ' once that season is on lolesports.';
     const pill = $("datapill");
     if (!st.checked) { pill.className = "pill"; $("datatxt").textContent = "Loading data"; return; }
     const t = new Date(st.checked), age = (Date.now() - t) / 36e5, probs = [];

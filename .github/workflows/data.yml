@@ -1,0 +1,61 @@
+# Keeps the app's data current: Caedrel's uploads (feed.json) and every tournament, series, result and
+# matched YouTube video of the events in events.json (data.json, built by scripts/build.py).
+#
+# GitHub starts scheduled jobs only every few hours on a quiet repo (whatever the cron says), so one run
+# stays alive for ~5.5 hours and checks every 10 minutes; the next scheduled run queues behind it.
+# A push that changes the pipeline runs one single check, so changes show up right away.
+# Spoiler safety: commit messages are always "Update data"; logs hold counts only.
+name: Update data
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  push:
+    branches: [main]
+    paths: ["scripts/**", "events.json", "aliases.json", ".github/workflows/data.yml"]
+  workflow_dispatch:
+    inputs:
+      once:
+        description: "Single check instead of watching for 5.5 hours"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # commit data files
+  pages: write      # ask GitHub Pages to republish
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Watch schedule and uploads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ONCE: ${{ github.event_name == 'push' || inputs.once == true }}
+        run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          end=$((SECONDS + 330*60)); fails=0
+          while :; do
+            echo "== $(date -u +%H:%M) =="
+            if python3 scripts/feed.py; then fails=0; else fails=$((fails+1)); fi
+            python3 scripts/build.py || fails=$((fails+1))
+            for f in feed.json data.json rosters.json; do [ -f "$f" ] && git add "$f"; done
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Update data"
+              git pull -q --rebase && git push -q && \
+                (gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null 2>&1 || echo "Pages request skipped")
+            fi
+            [ "$ONCE" = "true" ] && break
+            [ $SECONDS -ge $end ] && break
+            sleep 600
+          done
+          # Red in the Actions tab only when sources were unreachable for the last 30+ minutes.
+          [ $fails -lt 3 ]

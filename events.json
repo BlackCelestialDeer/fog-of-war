@@ -1,0 +1,13 @@
+{
+ "_about": "What the watcher follows. Leagues are found on lolesports by slug (or by name as fallback); tournaments, stages and matches are read from the API, never written here. fedBy: leagues whose results decide who plays in an international event, so that event stays hidden until their earlier tournaments are watched or skipped.",
+ "season": 2026,
+ "since": "2026-01-01",
+ "timezone": "Europe/Amsterdam",
+ "events": [
+  {"key": "lec", "name": "LEC", "kind": "league", "slugs": ["lec"]},
+  {"key": "lck", "name": "LCK", "kind": "league", "slugs": ["lck"]},
+  {"key": "first_stand", "name": "First Stand", "kind": "international", "slugs": ["first_stand", "fst"], "fedBy": ["lec", "lck"]},
+  {"key": "msi", "name": "MSI", "kind": "international", "slugs": ["msi"], "fedBy": ["lec", "lck"]},
+  {"key": "worlds", "name": "Worlds", "kind": "international", "slugs": ["worlds"], "fedBy": ["lec", "lck"]}
+ ]
+}

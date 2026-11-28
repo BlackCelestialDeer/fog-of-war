@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090D">
+<meta name="robots" content="noindex">
+<title>Fog of War</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-opacity=".25"/><circle cx="16" cy="16" r="8" fill="currentColor"/></svg>
+      <div><h1>Fog of War</h1><span class="season" id="season">Loading season</span></div>
+    </div>
+    <div class="status">
+      <span class="pill" id="datapill"><span class="dot"></span><span id="datatxt">Loading data</span></span>
+      <button class="pill btn-pill" id="progbtn" type="button">Sync progress</button>
+    </div>
+  </header>
+
+  <section class="sec" aria-labelledby="uph">
+    <div class="sh"><h2 id="uph">Up next</h2><span id="upcount"></span></div>
+    <div class="cards" id="upnext"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="sec" aria-labelledby="evh">
+    <div class="sh"><h2 id="evh">Season</h2></div>
+    <nav class="seg" role="tablist" id="evtabs" aria-label="Events"></nav>
+    <nav class="chips" id="ttabs" aria-label="Tournaments"></nav>
+    <div id="tview"></div>
+  </section>
+
+  <div class="err" id="err" role="status"></div>
+
+  <footer class="foot">
+    <details class="tips">
+      <summary>How it works</summary>
+      <ul>
+        <li><b>Your list</b> is every series Caedrel uploaded to YouTube; the rest is greyed out as not covered.</li>
+        <li><b>Teams</b> show once you watched or skipped every earlier series of that tournament, so they never tell you more than you know. Results show when you watch a series. Skipping reveals nothing.</li>
+        <li><b>International events</b> stay in the fog until you watched or skipped the league tournaments before them, because who qualified tells you who did well. You can unlock one anyway.</li>
+        <li><b>Reveal results</b> shows everything in a tournament, only when you ask.</li>
+        <li><b>Progress</b> is kept in this browser; with sync set up it is shared between your devices through the repo.</li>
+      </ul>
+    </details>
+  </footer>
+</div>
+
+<div class="modal" id="keydlg" role="dialog" aria-modal="true" aria-labelledby="keyh" hidden>
+  <div class="sheet">
+    <h3 id="keyh">Sync progress between devices</h3>
+    <p>Your progress is saved in the fog-of-war repo. Each device needs a GitHub key once:</p>
+    <ol class="steps">
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a>.</li>
+      <li>Repository access: <b>Only select repositories</b> → fog-of-war.</li>
+      <li>Permissions → Repository → <b>Contents: Read and write</b>. Nothing else.</li>
+      <li>Paste it here. Use the same key on your other devices.</li>
+    </ol>
+    <input class="tok" id="tokin" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub key">
+    <p class="tokmsg" id="tokmsg" role="status"></p>
+    <div class="mbtns"><button class="btn" type="button" id="tokcancel">Cancel</button><button class="btn primary" type="button" id="toksave">Save key</button></div>
+    <button class="link" type="button" id="tokrm" hidden>Remove key from this device</button>
+  </div>
+</div>
+
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfh" hidden>
+  <div class="sheet">
+    <h3 id="cfh"></h3>
+    <p id="cfp"></p>
+    <div class="mbtns"><button class="btn" type="button" data-cf="no">Cancel</button><button class="btn primary" type="button" data-cf="yes" id="cfyes"></button></div>
+  </div>
+</div>
+
+<script src="spoiler.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

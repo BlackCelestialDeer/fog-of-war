@@ -1,0 +1,33 @@
+{
+ "_about": "Extra names titles use for teams, on top of the code and full name lolesports gives. Keys are lolesports team codes. codeFix maps a lolesports code to the code shown in the app.",
+ "codeFix": {"TLAW": "TL"},
+ "aliases": {
+  "GEN": ["GENG", "GEN.G", "GEN G"],
+  "HLE": ["HANWHA", "HANWHA LIFE"],
+  "DK": ["DPLUS", "DPLUS KIA", "DWG"],
+  "KT": ["KT ROLSTER"],
+  "NS": ["NONGSHIM", "NONGSHIM REDFORCE"],
+  "BRO": ["BRION", "OKSAVINGSBANK BRION"],
+  "BFX": ["FEARX", "BNK FEARX"],
+  "G2": [],
+  "FNC": ["FNATIC"],
+  "MKOI": ["KOI", "MAD", "MOVISTAR KOI"],
+  "KC": ["KARMINE", "KCORP", "KARMINE CORP"],
+  "VIT": ["VITALITY"],
+  "TH": ["HERETICS"],
+  "GX": ["GIANTX"],
+  "SK": ["SK GAMING"],
+  "BDS": ["TEAM BDS"],
+  "NAVI": ["NATUS VINCERE"],
+  "TL": ["TLAW", "LIQUID", "TEAM LIQUID"],
+  "FUR": ["FURIA"],
+  "IG": ["INVICTUS"],
+  "TES": ["TOP ESPORTS"],
+  "BLG": ["BILIBILI"],
+  "AL": ["ANYONE'S LEGEND", "ANYONES LEGEND"],
+  "LOS": ["LOUD"],
+  "CFO": ["CTBC", "FLYING OYSTER"],
+  "TSW": ["TEAM SECRET WHALES", "SECRET WHALES"],
+  "T1": []
+ }
+}

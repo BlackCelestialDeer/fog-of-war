@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-03T07:39:24.099303+00:00",
+ "fetched": "2026-12-04T06:51:57.868989+00:00",
  "names": {
   "AL": "ANYONE'S LEGEND",
   "BFX": "BNK FEARX YOUTH",
@@ -42,6 +42,7 @@
  "players": {
   "369": "TES",
   "ACKERMAN": "LOS",
+  "AETHER": "T1",
   "AIMING": "KRX",
   "AKAJE": "KRX",
   "ALVARO": "MKOI",
@@ -80,6 +81,7 @@
   "COURAGE": "GEN",
   "CRACKER": "HLE",
   "CREME": "TES",
+  "CROW": "T1",
   "CROWNIE": "LR",
   "CURSE": "LOS",
   "CUZZ": "KT",
@@ -272,6 +274,7 @@
   "SLOWQ": "SK",
   "SMASH": "DK",
   "SOBORO": "FNC",
+  "SOLBON": "T1",
   "SOLID": "DK",
   "SOUNDA": "NS",
   "SPONGE": "NS",

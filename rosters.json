@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-08T18:40:24.894768+00:00",
+ "fetched": "2026-12-09T21:14:24.058478+00:00",
  "names": {
   "AL": "ANYONE'S LEGEND",
   "BFX": "BNK FEARX YOUTH",
@@ -40,6 +40,8 @@
   "VIT": "TEAM VITALITY"
  },
  "players": {
+  "1JIANG": "CFO",
+  "2274": "CFO",
   "369": "TES",
   "ACKERMAN": "LOS",
   "AETHER": "T1",
@@ -121,6 +123,7 @@
   "HERU": "HLE",
   "HIZTO": "TSW",
   "HONGQ": "JDG",
+  "HONGSUO": "CFO",
   "HOPE": "AL",
   "HUMANOID": "VIT",
   "HWICHAN": "KT",
@@ -159,6 +162,7 @@
   "KERIA": "T1",
   "KIIN": "HLE",
   "KINGEN": "NS",
+  "KINO": "CFO",
   "KNIGHT": "BLG",
   "KRATOS": "MVK",
   "KYEAHOO": "KC",
@@ -239,6 +243,7 @@
   "SHEO": "SHFT",
   "SHINI": "FUR",
   "SHOWMAKER": "DK",
+  "SHUNN": "CFO",
   "SINATRA": "LOUD",
   "SIULOONG": "MVK",
   "SIWOO": "GEN",
